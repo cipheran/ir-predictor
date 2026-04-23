@@ -1,0 +1,6 @@
+flask
+numpy
+joblib
+tensorflow
+xgboost
+gunicorn

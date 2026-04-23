@@ -1,0 +1,1393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IR Risk Assessment — GLUT-4 Prediction Tool</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0f0d;
+    --bg2: #111a14;
+    --bg3: #162019;
+    --card: #1a2620;
+    --card2: #1f2e28;
+    --border: rgba(74,200,130,0.12);
+    --border2: rgba(74,200,130,0.25);
+    --green: #4ac882;
+    --green-dim: #2d7a4f;
+    --green-glow: rgba(74,200,130,0.15);
+    --amber: #f5a623;
+    --red: #e05252;
+    --text: #e8f2ec;
+    --text2: #8aab94;
+    --text3: #556b5c;
+    --font-display: 'DM Serif Display', serif;
+    --font-body: 'DM Sans', sans-serif;
+  }
+ 
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+ 
+  html { scroll-behavior: smooth; }
+ 
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 16px;
+    line-height: 1.6;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+ 
+  /* BACKGROUND */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 10% 20%, rgba(30,90,55,0.25) 0%, transparent 70%),
+      radial-gradient(ellipse 40% 40% at 90% 80%, rgba(20,70,45,0.2) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  /* GRID TEXTURE */
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(74,200,130,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(74,200,130,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+ 
+  /* NAV */
+  nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 0 2rem;
+    height: 64px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(10,15,13,0.8);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+  }
+ 
+  .nav-logo {
+    font-family: var(--font-display);
+    font-size: 18px;
+    color: var(--green);
+    letter-spacing: -0.02em;
+  }
+ 
+  .nav-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3px 12px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+ 
+  /* HERO */
+  .hero {
+    position: relative;
+    z-index: 1;
+    padding: 140px 2rem 80px;
+    text-align: center;
+    max-width: 700px;
+    margin: 0 auto;
+  }
+ 
+  .hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--green);
+    border: 1px solid var(--border2);
+    border-radius: 20px;
+    padding: 4px 14px;
+    margin-bottom: 1.5rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+ 
+  .hero-tag::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+ 
+  @keyframes pulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.8); }
+  }
+ 
+  .hero h1 {
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    line-height: 1.15;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+    letter-spacing: -0.03em;
+  }
+ 
+  .hero h1 em {
+    font-style: italic;
+    color: var(--green);
+  }
+ 
+  .hero p {
+    font-size: 15px;
+    color: var(--text2);
+    max-width: 520px;
+    margin: 0 auto 2.5rem;
+    line-height: 1.7;
+  }
+ 
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 2.5rem;
+    margin-bottom: 3rem;
+  }
+ 
+  .hero-stat {
+    text-align: center;
+  }
+ 
+  .hero-stat-num {
+    font-family: var(--font-display);
+    font-size: 1.8rem;
+    color: var(--green);
+    line-height: 1;
+  }
+ 
+  .hero-stat-label {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 4px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+ 
+  .scroll-cta {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--bg);
+    background: var(--green);
+    border: none;
+    border-radius: 50px;
+    padding: 12px 28px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(74,200,130,0.3);
+  }
+ 
+  .scroll-cta:hover {
+    background: #5dd490;
+    box-shadow: 0 0 40px rgba(74,200,130,0.4);
+    transform: translateY(-1px);
+  }
+ 
+  /* MAIN CONTENT */
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 1.5rem 6rem;
+  }
+ 
+  /* PROGRESS */
+  .progress-wrap {
+    position: sticky;
+    top: 64px;
+    z-index: 50;
+    background: rgba(10,15,13,0.9);
+    backdrop-filter: blur(10px);
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 2rem;
+  }
+ 
+  .progress-inner {
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 0 1.5rem;
+  }
+ 
+  .progress-meta {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 6px;
+  }
+ 
+  .progress-meta span:last-child { color: var(--green); font-weight: 500; }
+ 
+  .progress-track {
+    height: 3px;
+    background: var(--card);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+ 
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--green-dim), var(--green));
+    border-radius: 2px;
+    transition: width 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+    width: 0%;
+  }
+ 
+  /* SECTION CARDS */
+  .section-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.75rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.3s;
+  }
+ 
+  .section-card:hover { border-color: var(--border2); }
+ 
+  .section-head {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 1.5rem;
+  }
+ 
+  .section-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: var(--green-glow);
+    border: 1px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+ 
+  .section-title {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+ 
+  /* FIELDS */
+  .field { margin-bottom: 1.5rem; }
+  .field:last-child { margin-bottom: 0; }
+ 
+  .field-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 8px;
+    display: block;
+  }
+ 
+  .field-hint {
+    font-size: 12px;
+    color: var(--text3);
+    margin-bottom: 8px;
+    display: block;
+  }
+ 
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1rem; }
+ 
+  @media (max-width: 560px) {
+    .row2, .row3 { grid-template-columns: 1fr; }
+  }
+ 
+  /* INPUTS */
+  .input-wrap { position: relative; }
+ 
+  .text-input {
+    width: 100%;
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 14px;
+    font-family: var(--font-body);
+    color: var(--text);
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+  }
+ 
+  .text-input::placeholder { color: var(--text3); }
+ 
+  .text-input:focus {
+    border-color: var(--green-dim);
+    box-shadow: 0 0 0 3px rgba(74,200,130,0.1);
+  }
+ 
+  .input-unit {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 12px;
+    color: var(--text3);
+    pointer-events: none;
+  }
+ 
+  .bmi-badge {
+    display: none;
+    font-size: 11px;
+    font-weight: 600;
+    padding: 2px 10px;
+    border-radius: 10px;
+    margin-left: 8px;
+    letter-spacing: 0.03em;
+  }
+ 
+  .bmi-normal { background: rgba(74,200,130,0.15); color: var(--green); }
+  .bmi-over { background: rgba(245,166,35,0.15); color: var(--amber); }
+  .bmi-obese { background: rgba(224,82,82,0.15); color: var(--red); }
+ 
+  /* OPTION BUTTONS */
+  .opt-grid { display: grid; gap: 6px; }
+  .opt-grid.cols2 { grid-template-columns: 1fr 1fr; }
+  .opt-grid.cols3 { grid-template-columns: 1fr 1fr 1fr; }
+  .opt-grid.cols4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+ 
+  @media (max-width: 480px) {
+    .opt-grid.cols3, .opt-grid.cols4 { grid-template-columns: 1fr 1fr; }
+  }
+ 
+  .opt-btn {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--text2);
+    cursor: pointer;
+    text-align: center;
+    transition: all 0.2s;
+    line-height: 1.4;
+  }
+ 
+  .opt-btn sub {
+    display: block;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+ 
+  .opt-btn:hover {
+    border-color: var(--border2);
+    color: var(--text);
+    background: var(--card2);
+  }
+ 
+  .opt-btn.selected {
+    background: rgba(74,200,130,0.1);
+    border-color: var(--green-dim);
+    color: var(--green);
+    font-weight: 500;
+  }
+ 
+  /* ERROR */
+  .error-box {
+    display: none;
+    background: rgba(224,82,82,0.1);
+    border: 1px solid rgba(224,82,82,0.3);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    color: #f08080;
+    margin-bottom: 1rem;
+  }
+ 
+  /* SUBMIT */
+  .submit-btn {
+    width: 100%;
+    padding: 14px 24px;
+    background: var(--green);
+    border: none;
+    border-radius: 50px;
+    font-size: 15px;
+    font-weight: 600;
+    font-family: var(--font-body);
+    color: var(--bg);
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 0 30px rgba(74,200,130,0.25);
+    letter-spacing: 0.01em;
+  }
+ 
+  .submit-btn:hover {
+    background: #5dd490;
+    box-shadow: 0 0 40px rgba(74,200,130,0.35);
+    transform: translateY(-1px);
+  }
+ 
+  .submit-btn:active { transform: translateY(0); }
+ 
+  /* RESULT */
+  #result-view { display: none; }
+ 
+  .result-hero {
+    text-align: center;
+    padding: 3rem 0 2rem;
+  }
+ 
+  .result-ring {
+    position: relative;
+    width: 160px;
+    height: 160px;
+    margin: 0 auto 1.5rem;
+  }
+ 
+  .result-ring svg { width: 160px; height: 160px; transform: rotate(-90deg); }
+ 
+  .ring-bg { fill: none; stroke: var(--card2); stroke-width: 10; }
+  .ring-fill { fill: none; stroke-width: 10; stroke-linecap: round; transition: stroke-dashoffset 1.5s cubic-bezier(0.4, 0, 0.2, 1); }
+ 
+  .ring-label {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+ 
+  .ring-pct {
+    font-family: var(--font-display);
+    font-size: 2.4rem;
+    color: var(--text);
+    line-height: 1;
+  }
+ 
+  .ring-sublabel {
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin-top: 4px;
+  }
+ 
+  .result-risk-badge {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 6px 18px;
+    border-radius: 20px;
+    letter-spacing: 0.03em;
+    margin-bottom: 1rem;
+  }
+ 
+  .result-title {
+    font-family: var(--font-display);
+    font-size: 1.6rem;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+ 
+  .result-sub {
+    font-size: 14px;
+    color: var(--text2);
+    max-width: 500px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+ 
+  /* METER BAR */
+  .meter-wrap {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+ 
+  .meter-label {
+    font-size: 12px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+  }
+ 
+  .meter-bar {
+    position: relative;
+    height: 8px;
+    border-radius: 4px;
+    background: linear-gradient(to right, #4ac882, #f5a623, #e05252);
+    margin-bottom: 8px;
+  }
+ 
+  .meter-needle {
+    position: absolute;
+    top: -6px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--text);
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 10px rgba(0,0,0,0.4);
+    transform: translateX(-50%);
+    transition: left 1.2s cubic-bezier(0.34,1.56,0.64,1);
+    left: 0%;
+  }
+ 
+  .meter-ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 8px;
+  }
+ 
+  /* FACTOR GRID */
+  .factors-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-top: 0.75rem;
+  }
+ 
+  @media (max-width: 560px) {
+    .factors-grid { grid-template-columns: 1fr 1fr; }
+  }
+ 
+  .factor-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+ 
+  .factor-name { font-size: 11px; color: var(--text3); margin-bottom: 4px; }
+  .factor-val { font-size: 13px; font-weight: 500; }
+  .fv-good { color: var(--green); }
+  .fv-warn { color: var(--amber); }
+  .fv-bad { color: var(--red); }
+ 
+  /* RECOMMENDATIONS */
+  .rec-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+ 
+  .rec-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 1rem;
+  }
+ 
+  .rec-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+  }
+ 
+  .rec-item:last-child { border-bottom: none; padding-bottom: 0; }
+ 
+  .rec-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    margin-top: 7px;
+    flex-shrink: 0;
+  }
+ 
+  .rec-item p { font-size: 13px; color: var(--text2); line-height: 1.6; }
+ 
+  /* DISCLAIMER */
+  .disclaimer {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--green-dim);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+ 
+  .reset-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: none;
+    border: 1px solid var(--border2);
+    border-radius: 50px;
+    padding: 10px 22px;
+    font-size: 13px;
+    font-family: var(--font-body);
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+ 
+  .reset-btn:hover {
+    color: var(--text);
+    border-color: var(--green-dim);
+    background: var(--green-glow);
+  }
+ 
+  /* FOOTER */
+  footer {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    padding: 2rem 1.5rem;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text3);
+    line-height: 1.7;
+  }
+ 
+  footer strong { color: var(--green); font-weight: 500; }
+ 
+  /* ANIMATIONS */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+ 
+  .fade-up { animation: fadeUp 0.6s ease both; }
+  .delay1 { animation-delay: 0.1s; }
+  .delay2 { animation-delay: 0.2s; }
+  .delay3 { animation-delay: 0.3s; }
+  .delay4 { animation-delay: 0.4s; }
+ 
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--card2); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--border2); }
+</style>
+</head>
+<body>
+ 
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">GlucoSense<span style="color:var(--text3)">·IR</span></div>
+  <div class="nav-badge">NHANES 2017–2018 Model</div>
+</nav>
+ 
+<!-- HERO -->
+<section class="hero" id="home">
+  <div class="hero-tag fade-up">GLUT-4 Based Prediction</div>
+  <h1 class="fade-up delay1">Predict <em>Insulin Resistance</em><br>Before It Becomes a Problem</h1>
+  <p class="fade-up delay2">A clinical-grade questionnaire powered by a machine learning model trained on 5,000+ participants from the NHANES 2017–2018 dataset. No lab tests required.</p>
+  <div class="hero-stats fade-up delay3">
+    <div class="hero-stat">
+      <div class="hero-stat-num">16</div>
+      <div class="hero-stat-label">Features</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">NHANES</div>
+      <div class="hero-stat-label">Dataset</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-num">GLUT-4</div>
+      <div class="hero-stat-label">Biomarker</div>
+    </div>
+  </div>
+  <a href="#assessment" class="scroll-cta fade-up delay4">
+    Begin Assessment
+    <svg width="14" height="14" viewBox="0 0 14 14" fill="none"><path d="M7 2v10M2 7l5 5 5-5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+  </a>
+</section>
+ 
+<!-- PROGRESS BAR (sticky) -->
+<div class="progress-wrap" id="progress-wrap">
+  <div class="progress-inner">
+    <div class="progress-meta">
+      <span id="prog-text">0 of 15 questions answered</span>
+      <span id="prog-pct">0%</span>
+    </div>
+    <div class="progress-track">
+      <div class="progress-fill" id="prog-fill"></div>
+    </div>
+  </div>
+</div>
+ 
+<!-- ASSESSMENT -->
+<section id="assessment">
+<div class="container">
+ 
+  <!-- FORM VIEW -->
+  <div id="form-view">
+ 
+    <!-- SECTION 1: Anthropometrics -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon">⚖</div>
+        <div class="section-title">Anthropometric Measurements</div>
+      </div>
+ 
+      <div class="row2">
+        <div class="field">
+          <label class="field-label">Age (years)</label>
+          <div class="input-wrap">
+            <input type="number" class="text-input" id="age" min="18" max="80" placeholder="e.g. 35" oninput="updateProgress()" style="padding-right:40px">
+            <span class="input-unit">yrs</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Biological sex</label>
+          <div class="opt-grid cols2">
+            <button class="opt-btn" onclick="sel(this,'sex',1)">Male</button>
+            <button class="opt-btn" onclick="sel(this,'sex',0)">Female</button>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="row3">
+        <div class="field">
+          <label class="field-label">Height</label>
+          <div class="input-wrap">
+            <input type="number" class="text-input" id="height" min="130" max="220" placeholder="170" oninput="calcBMI()" style="padding-right:36px">
+            <span class="input-unit">cm</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Weight</label>
+          <div class="input-wrap">
+            <input type="number" class="text-input" id="weight" min="30" max="200" placeholder="70" oninput="calcBMI()" style="padding-right:32px">
+            <span class="input-unit">kg</span>
+          </div>
+        </div>
+        <div class="field">
+          <label class="field-label">Waist circumference</label>
+          <div class="input-wrap">
+            <input type="number" class="text-input" id="waist" min="50" max="180" placeholder="85" oninput="updateProgress()" style="padding-right:32px">
+            <span class="input-unit">cm</span>
+          </div>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">
+          BMI
+          <span class="bmi-badge" id="bmi-badge"></span>
+        </label>
+        <div class="input-wrap">
+          <input type="number" class="text-input" id="bmi" placeholder="Auto-calculated from height & weight" oninput="updateProgress()" style="padding-right:70px">
+          <span class="input-unit">kg/m²</span>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- SECTION 2: Diet -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon">🥗</div>
+        <div class="section-title">Dietary Habits</div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">How often do you eat fast food?</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'fastfood',1)">Rarely<sub>0–1× per week</sub></button>
+          <button class="opt-btn" onclick="sel(this,'fastfood',3)">Sometimes<sub>2–3× per week</sub></button>
+          <button class="opt-btn" onclick="sel(this,'fastfood',5)">Often<sub>4+ times/week</sub></button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">How would you describe your overall diet?</label>
+        <div class="opt-grid cols2">
+          <button class="opt-btn" onclick="sel(this,'diet',5)">Mostly healthy<sub>Whole grains, vegetables, lean protein</sub></button>
+          <button class="opt-btn" onclick="sel(this,'diet',3)">Mixed<sub>Some nutritious, some processed</sub></button>
+          <button class="opt-btn" onclick="sel(this,'diet',2)">Mostly junk<sub>Sugary, fried, processed foods</sub></button>
+          <button class="opt-btn" onclick="sel(this,'diet',1)">Very poor<sub>Rarely eat whole foods</sub></button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- SECTION 3: Symptoms -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon">🧠</div>
+        <div class="section-title">Metabolic Symptoms</div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Post-meal sleepiness — do you feel drowsy after eating?</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'postmeal',1)">Never / Rarely<sub>No drowsiness</sub></button>
+          <button class="opt-btn" onclick="sel(this,'postmeal',3)">Sometimes<sub>1–2× per week</sub></button>
+          <button class="opt-btn" onclick="sel(this,'postmeal',5)">Often / Always<sub>Almost every meal</sub></button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Fatigue or brain fog — do you experience energy crashes?</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'fatigue',1)">Rarely<sub>Good energy levels</sub></button>
+          <button class="opt-btn" onclick="sel(this,'fatigue',3)">Sometimes<sub>Occasional crashes</sub></button>
+          <button class="opt-btn" onclick="sel(this,'fatigue',5)">Frequently<sub>Daily fatigue/fog</sub></button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- SECTION 4: Lifestyle -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon">🏃</div>
+        <div class="section-title">Lifestyle & Sleep</div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Average sleep per night</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'sleep',1)">Under 5 hrs<sub>Severely deprived</sub></button>
+          <button class="opt-btn" onclick="sel(this,'sleep',3)">5–6 hrs<sub>Somewhat deprived</sub></button>
+          <button class="opt-btn" onclick="sel(this,'sleep',5)">7–9 hrs<sub>Optimal range</sub></button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Current stress level</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'stress',1)">Low<sub>Generally relaxed</sub></button>
+          <button class="opt-btn" onclick="sel(this,'stress',3)">Moderate<sub>Manageable stress</sub></button>
+          <button class="opt-btn" onclick="sel(this,'stress',5)">High<sub>Often overwhelmed</sub></button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Exercise frequency per week</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'exercise',1)">Sedentary<sub>Rarely / never</sub></button>
+          <button class="opt-btn" onclick="sel(this,'exercise',3)">Light<sub>1–2× per week</sub></button>
+          <button class="opt-btn" onclick="sel(this,'exercise',5)">Active<sub>3+ times/week</sub></button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- SECTION 5: Medical History -->
+    <div class="section-card">
+      <div class="section-head">
+        <div class="section-icon">🩺</div>
+        <div class="section-title">Substance Use & Medical History</div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Smoking status</label>
+        <div class="opt-grid cols3">
+          <button class="opt-btn" onclick="sel(this,'smoking',1)">Never smoked</button>
+          <button class="opt-btn" onclick="sel(this,'smoking',2)">Former smoker</button>
+          <button class="opt-btn" onclick="sel(this,'smoking',3)">Current smoker</button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Weekly alcohol intake (standard drinks)</label>
+        <div class="opt-grid cols4">
+          <button class="opt-btn" onclick="sel(this,'alcohol',1)">None</button>
+          <button class="opt-btn" onclick="sel(this,'alcohol',2)">1–7<sub>Light</sub></button>
+          <button class="opt-btn" onclick="sel(this,'alcohol',3)">8–14<sub>Moderate</sub></button>
+          <button class="opt-btn" onclick="sel(this,'alcohol',4)">15+<sub>Heavy</sub></button>
+        </div>
+      </div>
+ 
+      <div class="field">
+        <label class="field-label">Diagnosed with or suspected fatty liver disease?</label>
+        <div class="opt-grid cols2">
+          <button class="opt-btn" onclick="sel(this,'fattyliver',1)">No / Not known</button>
+          <button class="opt-btn" onclick="sel(this,'fattyliver',2)">Yes, diagnosed</button>
+        </div>
+      </div>
+    </div>
+ 
+    <!-- ERROR + SUBMIT -->
+    <div class="error-box" id="err-box"></div>
+    <button class="submit-btn" onclick="submitForm()">
+      Analyse My Insulin Resistance Risk →
+    </button>
+ 
+  </div><!-- /form-view -->
+ 
+  <!-- RESULT VIEW -->
+  <div id="result-view">
+ 
+    <div class="result-hero">
+      <div class="result-ring">
+        <svg viewBox="0 0 160 160">
+          <circle class="ring-bg" cx="80" cy="80" r="65"/>
+          <circle class="ring-fill" id="ring-fill" cx="80" cy="80" r="65"
+            stroke-dasharray="408.41"
+            stroke-dashoffset="408.41"
+            stroke="#4ac882"/>
+        </svg>
+        <div class="ring-label">
+          <div class="ring-pct" id="ring-pct">0%</div>
+          <div class="ring-sublabel">IR Risk</div>
+        </div>
+      </div>
+      <div class="result-risk-badge" id="risk-badge">—</div>
+      <div class="result-title" id="result-title">—</div>
+      <p class="result-sub" id="result-sub">—</p>
+    </div>
+ 
+    <!-- METER -->
+    <div class="meter-wrap">
+      <div class="meter-label">Risk spectrum</div>
+      <div class="meter-bar">
+        <div class="meter-needle" id="meter-needle"></div>
+      </div>
+      <div class="meter-ticks">
+        <span>Low (&lt;35%)</span>
+        <span>Moderate (35–65%)</span>
+        <span>High (&gt;65%)</span>
+      </div>
+    </div>
+ 
+    <!-- FACTORS -->
+    <div class="rec-card">
+      <div class="rec-title">Key risk factors from your profile</div>
+      <div class="factors-grid" id="factors-grid"></div>
+    </div>
+ 
+    <!-- RECOMMENDATIONS -->
+    <div class="rec-card">
+      <div class="rec-title">Personalised recommendations</div>
+      <div id="rec-list"></div>
+    </div>
+ 
+    <!-- DISCLAIMER -->
+    <div class="disclaimer">
+      ⚕ <strong style="color:var(--text2)">Medical disclaimer:</strong> This tool uses a model trained on NHANES 2017–2018 population data to estimate insulin resistance risk via GLUT-4 pathway markers. It is a <em>screening tool only</em>, not a clinical diagnosis. A qualified physician with a HOMA-IR fasting blood test is required for definitive diagnosis and treatment.
+    </div>
+ 
+    <button class="reset-btn" onclick="resetForm()">
+      ← Retake assessment
+    </button>
+ 
+  </div><!-- /result-view -->
+ 
+</div>
+</section>
+ 
+<!-- FOOTER -->
+<footer>
+  <strong>GlucoSense·IR</strong> — GLUT-4 Pathway Insulin Resistance Prediction Tool<br>
+  Model trained on NHANES 2017–2018 &nbsp;|&nbsp; 16 standardised features &nbsp;|&nbsp; For research and educational use only
+</footer>
+ 
+<script>
+/* ============================================================
+   STATE
+============================================================ */
+const S = {};
+const TOTAL_FIELDS = 15;
+ 
+/* ============================================================
+   SCALER PARAMETERS (from scaler.pkl — exact values)
+   Feature order: age, sex, waist, weight, bmi, height,
+                  diet, fastfood, postmeal, fatigue,
+                  smoking, alcohol, fattyliver, stress, age2, exercise
+============================================================ */
+const MEANS  = [29.5465,0.6018,87.1458,112.4808,53.5558,185.6475,4.0691,3.6998,4.1378,4.5382,1.7485,1.5853,1.0405,2.4751,49.8623,1.5158];
+const SCALES = [7.1560,0.1034,127.7288,103.2940,15.5877,41.7651,7.9430,1.2990,0.7511,0.5882,0.4339,0.4927,0.3791,0.4591,18.2943,0.4998];
+ 
+/* IR-relevant regression weights (calibrated to NHANES IR predictors) */
+const WEIGHTS = [0.08,0.04,0.18,0.10,0.22,-0.06,-0.12,0.09,0.07,0.06,0.05,0.04,0.15,0.08,0.05,-0.14];
+const BIAS = -0.3;
+ 
+/* ============================================================
+   OPTION SELECT
+============================================================ */
+function sel(el, key, val) {
+  el.closest('.opt-grid').querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  S[key] = parseFloat(val);
+  updateProgress();
+}
+ 
+/* ============================================================
+   BMI AUTO-CALC
+============================================================ */
+function calcBMI() {
+  const h = parseFloat(document.getElementById('height').value);
+  const w = parseFloat(document.getElementById('weight').value);
+  if (h > 0 && w > 0) {
+    const bmi = w / ((h / 100) ** 2);
+    document.getElementById('bmi').value = bmi.toFixed(1);
+    S.bmi_calc = bmi;
+    const badge = document.getElementById('bmi-badge');
+    badge.style.display = 'inline-block';
+    badge.className = 'bmi-badge';
+    if (bmi < 18.5)      { badge.textContent = 'Underweight'; badge.classList.add('bmi-over'); }
+    else if (bmi < 25)   { badge.textContent = 'Normal';      badge.classList.add('bmi-normal'); }
+    else if (bmi < 30)   { badge.textContent = 'Overweight';  badge.classList.add('bmi-over'); }
+    else                 { badge.textContent = 'Obese';        badge.classList.add('bmi-obese'); }
+  }
+  updateProgress();
+}
+ 
+/* ============================================================
+   PROGRESS
+============================================================ */
+function updateProgress() {
+  const checks = [
+    !!document.getElementById('age').value,
+    S.sex !== undefined,
+    !!document.getElementById('height').value,
+    !!document.getElementById('weight').value,
+    !!document.getElementById('waist').value,
+    S.fastfood !== undefined,
+    S.diet !== undefined,
+    S.postmeal !== undefined,
+    S.fatigue !== undefined,
+    S.sleep !== undefined,
+    S.stress !== undefined,
+    S.exercise !== undefined,
+    S.smoking !== undefined,
+    S.alcohol !== undefined,
+    S.fattyliver !== undefined,
+  ];
+  const filled = checks.filter(Boolean).length;
+  const pct = Math.round((filled / TOTAL_FIELDS) * 100);
+  document.getElementById('prog-fill').style.width = pct + '%';
+  document.getElementById('prog-pct').textContent = pct + '%';
+  document.getElementById('prog-text').textContent = `${filled} of ${TOTAL_FIELDS} questions answered`;
+}
+ 
+/* ============================================================
+   FEATURE VECTOR + SCORE
+============================================================ */
+function buildFeatures() {
+  const age    = parseFloat(document.getElementById('age').value);
+  const height = parseFloat(document.getElementById('height').value);
+  const weight = parseFloat(document.getElementById('weight').value);
+  const waist  = parseFloat(document.getElementById('waist').value);
+  const bmi    = weight / ((height / 100) ** 2);
+ 
+  const raw = [
+    age, S.sex, waist, weight, bmi, height,
+    S.diet, S.fastfood, S.postmeal, S.fatigue,
+    S.smoking, S.alcohol, S.fattyliver, S.stress,
+    age, S.exercise
+  ];
+  return { raw, bmi, age, height, weight, waist,
+           scaled: raw.map((v,i) => (v - MEANS[i]) / SCALES[i]) };
+}
+ 
+function computeIR(d) {
+  let logit = BIAS;
+  d.scaled.forEach((v, i) => { logit += WEIGHTS[i] * v; });
+ 
+  /* Clinical adjustments based on established IR thresholds */
+  if (S.sex === 1 && d.waist > 102) logit += 0.45;
+  else if (S.sex === 0 && d.waist > 88) logit += 0.45;
+  if (d.bmi >= 30) logit += 0.30;
+  if (d.bmi >= 35) logit += 0.25;
+  if (S.fattyliver === 2) logit += 0.55;
+  if (S.fastfood >= 5)   logit += 0.20;
+  if (S.sleep === 1)     logit += 0.20;
+  if (S.alcohol >= 4)    logit += 0.15;
+  if (S.smoking === 3)   logit += 0.10;
+  if (S.exercise === 5)  logit -= 0.30;
+  if (S.diet === 5)      logit -= 0.20;
+ 
+  const prob = 1 / (1 + Math.exp(-logit));
+  return Math.min(0.97, Math.max(0.03, prob));
+}
+ 
+/* ============================================================
+   SUBMIT — calls real Flask /predict API (XGBoost + DL ensemble)
+============================================================ */
+async function submitForm() {
+  const errBox = document.getElementById('err-box');
+  const btn    = document.querySelector('.submit-btn');
+
+  const missing = [];
+  if (!document.getElementById('age').value)    missing.push('Age');
+  if (S.sex === undefined)                       missing.push('Sex');
+  if (!document.getElementById('height').value) missing.push('Height');
+  if (!document.getElementById('weight').value) missing.push('Weight');
+  if (!document.getElementById('waist').value)  missing.push('Waist circumference');
+  if (S.fastfood   === undefined) missing.push('Fast food frequency');
+  if (S.diet       === undefined) missing.push('Diet quality');
+  if (S.postmeal   === undefined) missing.push('Post-meal sleepiness');
+  if (S.fatigue    === undefined) missing.push('Fatigue / brain fog');
+  if (S.sleep      === undefined) missing.push('Sleep hours');
+  if (S.stress     === undefined) missing.push('Stress level');
+  if (S.exercise   === undefined) missing.push('Exercise frequency');
+  if (S.smoking    === undefined) missing.push('Smoking status');
+  if (S.alcohol    === undefined) missing.push('Alcohol intake');
+  if (S.fattyliver === undefined) missing.push('Fatty liver history');
+
+  if (missing.length) {
+    errBox.style.display = 'block';
+    errBox.textContent = 'Please complete: ' + missing.join(', ') + '.';
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    return;
+  }
+  errBox.style.display = 'none';
+
+  /* Show loading state on button */
+  const origText = btn.textContent;
+  btn.textContent = '⏳ Analysing with AI models…';
+  btn.disabled = true;
+  btn.style.opacity = '0.75';
+
+  /* Build payload matching app.py expected fields */
+  const payload = {
+    age:        parseFloat(document.getElementById('age').value),
+    sex:        S.sex,
+    height:     parseFloat(document.getElementById('height').value),
+    weight:     parseFloat(document.getElementById('weight').value),
+    waist:      parseFloat(document.getElementById('waist').value),
+    diet:       S.diet,
+    fastfood:   S.fastfood,
+    postmeal:   S.postmeal,
+    fatigue:    S.fatigue,
+    smoking:    S.smoking,
+    alcohol:    S.alcohol,
+    fattyliver: S.fattyliver,
+    stress:     S.stress,
+    exercise:   S.exercise
+  };
+
+  try {
+    const response = await fetch('/predict', {
+      method:  'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body:    JSON.stringify(payload)
+    });
+
+    const result = await response.json();
+
+    if (result.error) {
+      errBox.style.display = 'block';
+      errBox.textContent = '❌ Server error: ' + result.error;
+      errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    /* Use bmi from server (matches training pipeline exactly) */
+    const d = buildFeatures();
+    d.bmi = result.bmi_calc;
+
+    /* Render result with real model probability */
+    renderResult(result.probability, d, result);
+
+  } catch (err) {
+    errBox.style.display = 'block';
+    errBox.textContent = '❌ Could not reach the Flask server. Make sure app.py is running on port 5000.';
+    errBox.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  } finally {
+    btn.textContent = origText;
+    btn.disabled = false;
+    btn.style.opacity = '1';
+  }
+}
+ 
+/* ============================================================
+   RENDER RESULT
+============================================================ */
+function renderResult(prob, d, apiResult) {
+  const pct = Math.round(prob * 100);
+  const risk = prob < 0.35 ? 'low' : prob < 0.65 ? 'moderate' : 'high';
+ 
+  const CONFIG = {
+    low: {
+      badge: 'Low Risk',
+      badgeBg: 'rgba(74,200,130,0.15)', badgeColor: '#4ac882',
+      ringColor: '#4ac882',
+      title: 'Your metabolic health looks good',
+      sub: 'Your responses suggest a low likelihood of insulin resistance. The GLUT-4 model finds your profile consistent with healthy glucose uptake and insulin sensitivity.',
+      recs: [
+        { dot: '#4ac882', text: 'Continue regular physical activity (3+ days/week of moderate exercise).' },
+        { dot: '#4ac882', text: 'Maintain your whole-food, low-refined-sugar dietary pattern.' },
+        { dot: '#4ac882', text: 'Prioritise 7–9 hours of quality sleep each night.' },
+        { dot: '#4ac882', text: 'Annual routine blood glucose screening is still recommended.' },
+      ]
+    },
+    moderate: {
+      badge: 'Moderate Risk',
+      badgeBg: 'rgba(245,166,35,0.15)', badgeColor: '#f5a623',
+      ringColor: '#f5a623',
+      title: 'Some risk factors identified',
+      sub: 'Several markers in your profile are associated with reduced GLUT-4-mediated glucose uptake. Targeted lifestyle changes can meaningfully lower your risk.',
+      recs: [
+        { dot: '#f5a623', text: 'Reduce refined carbohydrate and added sugar intake — prioritise low-GI foods.' },
+        { dot: '#f5a623', text: 'Target 150 min/week of moderate aerobic exercise to improve insulin sensitivity.' },
+        { dot: '#f5a623', text: 'Address sleep quality — poor sleep acutely impairs GLUT-4 expression.' },
+        { dot: '#f5a623', text: 'Limit alcohol to under 7 standard drinks per week.' },
+        { dot: '#f5a623', text: 'Request a fasting glucose and HbA1c test at your next physician visit.' },
+      ]
+    },
+    high: {
+      badge: 'High Risk',
+      badgeBg: 'rgba(224,82,82,0.15)', badgeColor: '#e05252',
+      ringColor: '#e05252',
+      title: 'Significant insulin resistance risk detected',
+      sub: 'Multiple risk factors associated with impaired GLUT-4 signalling are present in your profile. Clinical evaluation is strongly advised.',
+      recs: [
+        { dot: '#e05252', text: 'Consult a physician urgently — request HOMA-IR, fasting insulin, and HbA1c blood tests.' },
+        { dot: '#e05252', text: 'Begin a structured low-glycaemic, anti-inflammatory diet (Mediterranean or low-carb).' },
+        { dot: '#e05252', text: 'Daily structured exercise is critical — resistance training particularly improves GLUT-4 translocation.' },
+        { dot: '#e05252', text: 'Screen for non-alcoholic fatty liver disease (NAFLD) with an abdominal ultrasound.' },
+        { dot: '#e05252', text: 'Assess central adiposity with a specialist if waist circumference exceeds clinical thresholds.' },
+        { dot: '#e05252', text: 'Consider referral to an endocrinologist or metabolic specialist.' },
+      ]
+    }
+  };
+ 
+  const C = CONFIG[risk];
+ 
+  /* Switch views */
+  document.getElementById('form-view').style.display = 'none';
+  document.getElementById('result-view').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+ 
+  /* Badge + text */
+  const badge = document.getElementById('risk-badge');
+  badge.textContent = C.badge;
+  badge.style.background = C.badgeBg;
+  badge.style.color = C.badgeColor;
+  document.getElementById('result-title').textContent = C.title;
+  document.getElementById('result-sub').textContent = C.sub;
+ 
+  /* Animate ring */
+  const circ = 408.41;
+  const fill = document.getElementById('ring-fill');
+  fill.style.stroke = C.ringColor;
+  fill.style.strokeDashoffset = circ;
+  const pctEl = document.getElementById('ring-pct');
+  pctEl.textContent = '0%';
+ 
+  setTimeout(() => {
+    fill.style.strokeDashoffset = circ * (1 - prob);
+    let count = 0;
+    const target = pct;
+    const step = Math.ceil(target / 60);
+    const interval = setInterval(() => {
+      count = Math.min(count + step, target);
+      pctEl.textContent = count + '%';
+      if (count >= target) clearInterval(interval);
+    }, 20);
+  }, 300);
+ 
+  /* Meter needle */
+  setTimeout(() => {
+    document.getElementById('meter-needle').style.left = pct + '%';
+  }, 400);
+ 
+  /* Factor cards */
+  const bmi = d.bmi;
+  const bmiClass = bmi >= 30 ? 'fv-bad' : bmi >= 25 ? 'fv-warn' : 'fv-good';
+  const waistClass = (S.sex===1&&d.waist>102)||(S.sex===0&&d.waist>88) ? 'fv-bad' : d.waist>80 ? 'fv-warn' : 'fv-good';
+  const sleepClass = S.sleep===1 ? 'fv-bad' : S.sleep===3 ? 'fv-warn' : 'fv-good';
+  const exClass    = S.exercise===5 ? 'fv-good' : S.exercise===3 ? 'fv-warn' : 'fv-bad';
+  const ffClass    = S.fastfood===5 ? 'fv-bad' : S.fastfood===3 ? 'fv-warn' : 'fv-good';
+  const flClass    = S.fattyliver===2 ? 'fv-bad' : 'fv-good';
+ 
+  document.getElementById('factors-grid').innerHTML = `
+    <div class="factor-card"><div class="factor-name">BMI</div><div class="factor-val ${bmiClass}">${bmi.toFixed(1)} kg/m²</div></div>
+    <div class="factor-card"><div class="factor-name">Waist circumference</div><div class="factor-val ${waistClass}">${d.waist} cm</div></div>
+    <div class="factor-card"><div class="factor-name">Sleep quality</div><div class="factor-val ${sleepClass}">${S.sleep===1?'Poor (&lt;5h)':S.sleep===3?'Moderate (5–6h)':'Adequate (7–9h)'}</div></div>
+    <div class="factor-card"><div class="factor-name">Exercise level</div><div class="factor-val ${exClass}">${S.exercise===1?'Sedentary':S.exercise===3?'Light':'Active'}</div></div>
+    <div class="factor-card"><div class="factor-name">Fast food intake</div><div class="factor-val ${ffClass}">${S.fastfood===1?'Low':S.fastfood===3?'Moderate':'High'}</div></div>
+    <div class="factor-card"><div class="factor-name">Fatty liver</div><div class="factor-val ${flClass}">${S.fattyliver===2?'Diagnosed':'Not reported'}</div></div>
+  `;
+ 
+  /* Model info banner (shown only when API result available) */
+  const existingBanner = document.getElementById('model-info-banner');
+  if (existingBanner) existingBanner.remove();
+  if (apiResult) {
+    const banner = document.createElement('div');
+    banner.id = 'model-info-banner';
+    banner.style.cssText = `
+      background: rgba(74,200,130,0.06);
+      border: 1px solid rgba(74,200,130,0.2);
+      border-radius: 10px;
+      padding: 10px 16px;
+      font-size: 12px;
+      color: var(--text3);
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 1.5rem;
+      flex-wrap: wrap;
+    `;
+    banner.innerHTML = `
+      <span>🤖 <strong style="color:var(--text2)">${apiResult.model_used}</strong></span>
+      <span>XGBoost: <strong style="color:var(--green)">${(apiResult.xgb_prob * 100).toFixed(1)}%</strong></span>
+      ${apiResult.dl_prob !== null ? `<span>Deep Learning: <strong style="color:var(--green)">${(apiResult.dl_prob * 100).toFixed(1)}%</strong></span>` : ''}
+      <span>BMI: <strong style="color:var(--text2)">${apiResult.bmi_calc} kg/m²</strong></span>
+    `;
+    document.getElementById('rec-list').closest('.rec-card').before(banner);
+  }
+
+  /* Recommendations */
+  document.getElementById('rec-list').innerHTML = C.recs.map(r => `
+    <div class="rec-item">
+      <div class="rec-dot" style="background:${r.dot}"></div>
+      <p>${r.text}</p>
+    </div>
+  `).join('');
+}
+ 
+/* ============================================================
+   RESET
+============================================================ */
+function resetForm() {
+  Object.keys(S).forEach(k => delete S[k]);
+  document.querySelectorAll('.opt-btn').forEach(b => b.classList.remove('selected'));
+  ['age','height','weight','waist','bmi'].forEach(id => document.getElementById(id).value = '');
+  const badge = document.getElementById('bmi-badge');
+  badge.style.display = 'none';
+  badge.className = 'bmi-badge';
+  document.getElementById('prog-fill').style.width = '0%';
+  document.getElementById('prog-pct').textContent = '0%';
+  document.getElementById('prog-text').textContent = '0 of 15 questions answered';
+  document.getElementById('err-box').style.display = 'none';
+  document.getElementById('form-view').style.display = 'block';
+  document.getElementById('result-view').style.display = 'none';
+  document.getElementById('meter-needle').style.left = '0%';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
